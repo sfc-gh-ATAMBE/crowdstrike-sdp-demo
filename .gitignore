@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+.env
+.env.local
+.env.pages
+*.tsbuildinfo
+.DS_Store
+snowflake.log
+*.p8
+*.pem
+public/static-api/
+db/seed-config.json
+output/

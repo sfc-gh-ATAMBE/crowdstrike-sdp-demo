@@ -1,0 +1,16 @@
+version: 2
+
+name: CROWDSTRIKE_FINANCE_PLANNING
+database: AI_FDE
+schema: SDP_CRWD_APP
+query_warehouse: SNOWADHOC
+
+ignore:
+  - node_modules
+  - .env*
+  - __pycache__
+  - "*.pyc"
+  - .next
+  - .git
+  - snowflake.log
+  - output
