@@ -117,3 +117,89 @@ FROM VALUES
 WHERE NOT EXISTS (SELECT 1 FROM AI_FDE.SDP_CRWD.FORMULA_DEF WHERE account_code = 'capex-closing-gross');
 
 -- INDUSTRY MODULE PACKS: append from industry-templates/<tier>/<industry>/calc-pack.md
+
+-- ─── INDUSTRY MODULE PACKS (appended) ───
+-- ─── ARR & Subscription Revenue ───
+INSERT INTO AI_FDE.SDP_CRWD.FORMULA_DEF
+    (formula_id, account_code, calc_type, expression, sort_priority, formula_source, is_active, tier)
+SELECT column1, column2, column3, column4, column5, 'MANUAL', TRUE, column6
+FROM VALUES
+  ('F-arr-endpoint', 'arr-endpoint', 'INPUT', NULL, 20000, 2),
+  ('F-arr-cloud', 'arr-cloud', 'INPUT', NULL, 20001, 2),
+  ('F-arr-siem', 'arr-siem', 'INPUT', NULL, 20002, 2),
+  ('F-arr-identity', 'arr-identity', 'INPUT', NULL, 20003, 2),
+  ('F-arr-exposure', 'arr-exposure', 'INPUT', NULL, 20004, 2),
+  ('F-arr-services', 'arr-services', 'INPUT', NULL, 20005, 2),
+  ('F-arr-planning-total', 'arr-planning-total', 'AGG', 'SUM(arr-endpoint, arr-cloud, arr-siem, arr-identity, arr-exposure, arr-services)', 20099, 0)
+WHERE NOT EXISTS (SELECT 1 FROM AI_FDE.SDP_CRWD.FORMULA_DEF WHERE account_code = 'arr-planning-total');
+
+-- ─── Adaptive Transition & Data Loads ───
+INSERT INTO AI_FDE.SDP_CRWD.FORMULA_DEF
+    (formula_id, account_code, calc_type, expression, sort_priority, formula_source, is_active, tier)
+SELECT column1, column2, column3, column4, column5, 'MANUAL', TRUE, column6
+FROM VALUES
+  ('F-adt-revenue', 'adt-revenue', 'INPUT', NULL, 20100, 2),
+  ('F-adt-cor', 'adt-cor', 'INPUT', NULL, 20101, 2),
+  ('F-adt-sm', 'adt-sm', 'INPUT', NULL, 20102, 2),
+  ('F-adt-rd', 'adt-rd', 'INPUT', NULL, 20103, 2),
+  ('F-adt-ga', 'adt-ga', 'INPUT', NULL, 20104, 2),
+  ('F-adt-sw', 'adt-sw', 'INPUT', NULL, 20105, 2),
+  ('F-adaptive-transition-total', 'adaptive-transition-total', 'AGG', 'SUM(adt-revenue, adt-cor, adt-sm, adt-rd, adt-ga, adt-sw)', 20199, 0)
+WHERE NOT EXISTS (SELECT 1 FROM AI_FDE.SDP_CRWD.FORMULA_DEF WHERE account_code = 'adaptive-transition-total');
+
+-- ─── LRP Three-Statement & Free Cash Flow ───
+INSERT INTO AI_FDE.SDP_CRWD.FORMULA_DEF
+    (formula_id, account_code, calc_type, expression, sort_priority, formula_source, is_active, tier)
+SELECT column1, column2, column3, column4, column5, 'MANUAL', TRUE, column6
+FROM VALUES
+  ('F-lrp-opinc', 'lrp-opinc', 'INPUT', NULL, 20200, 2),
+  ('F-lrp-interest', 'lrp-interest', 'INPUT', NULL, 20201, 2),
+  ('F-lrp-tax', 'lrp-tax', 'INPUT', NULL, 20202, 2),
+  ('F-lrp-noncash', 'lrp-noncash', 'INPUT', NULL, 20203, 2),
+  ('F-lrp-wc', 'lrp-wc', 'INPUT', NULL, 20204, 2),
+  ('F-lrp-capex', 'lrp-capex', 'INPUT', NULL, 20205, 2),
+  ('F-lrp-statements-total', 'lrp-statements-total', 'AGG', 'SUM(lrp-opinc, lrp-interest, lrp-tax, lrp-noncash, lrp-wc, lrp-capex)', 20299, 0)
+WHERE NOT EXISTS (SELECT 1 FROM AI_FDE.SDP_CRWD.FORMULA_DEF WHERE account_code = 'lrp-statements-total');
+
+-- ─── FX Rates & Currency Toggle ───
+INSERT INTO AI_FDE.SDP_CRWD.FORMULA_DEF
+    (formula_id, account_code, calc_type, expression, sort_priority, formula_source, is_active, tier)
+SELECT column1, column2, column3, column4, column5, 'MANUAL', TRUE, column6
+FROM VALUES
+  ('F-fxr-gbp', 'fxr-gbp', 'INPUT', NULL, 20300, 2),
+  ('F-fxr-eur', 'fxr-eur', 'INPUT', NULL, 20301, 2),
+  ('F-fxr-jpy', 'fxr-jpy', 'INPUT', NULL, 20302, 2),
+  ('F-fxr-inr', 'fxr-inr', 'INPUT', NULL, 20303, 2),
+  ('F-fxr-aud', 'fxr-aud', 'INPUT', NULL, 20304, 2),
+  ('F-fxr-usd', 'fxr-usd', 'INPUT', NULL, 20305, 2),
+  ('F-fx-rates-total', 'fx-rates-total', 'AGG', 'SUM(fxr-gbp, fxr-eur, fxr-jpy, fxr-inr, fxr-aud, fxr-usd)', 20399, 0)
+WHERE NOT EXISTS (SELECT 1 FROM AI_FDE.SDP_CRWD.FORMULA_DEF WHERE account_code = 'fx-rates-total');
+
+-- ─── Versions, Locks & Controls ───
+INSERT INTO AI_FDE.SDP_CRWD.FORMULA_DEF
+    (formula_id, account_code, calc_type, expression, sort_priority, formula_source, is_active, tier)
+SELECT column1, column2, column3, column4, column5, 'MANUAL', TRUE, column6
+FROM VALUES
+  ('F-vc-sm', 'vc-sm', 'INPUT', NULL, 20400, 2),
+  ('F-vc-rd', 'vc-rd', 'INPUT', NULL, 20401, 2),
+  ('F-vc-ga', 'vc-ga', 'INPUT', NULL, 20402, 2),
+  ('F-vc-cor', 'vc-cor', 'INPUT', NULL, 20403, 2),
+  ('F-vc-postlock', 'vc-postlock', 'INPUT', NULL, 20404, 2),
+  ('F-vc-metadata', 'vc-metadata', 'INPUT', NULL, 20405, 2),
+  ('F-versions-controls-total', 'versions-controls-total', 'AGG', 'SUM(vc-sm, vc-rd, vc-ga, vc-cor, vc-postlock, vc-metadata)', 20499, 0)
+WHERE NOT EXISTS (SELECT 1 FROM AI_FDE.SDP_CRWD.FORMULA_DEF WHERE account_code = 'versions-controls-total');
+
+-- ─── Headcount & Cost Centers ───
+INSERT INTO AI_FDE.SDP_CRWD.FORMULA_DEF
+    (formula_id, account_code, calc_type, expression, sort_priority, formula_source, is_active, tier)
+SELECT column1, column2, column3, column4, column5, 'MANUAL', TRUE, column6
+FROM VALUES
+  ('F-hcc-sm', 'hcc-sm', 'INPUT', NULL, 20500, 2),
+  ('F-hcc-rd', 'hcc-rd', 'INPUT', NULL, 20501, 2),
+  ('F-hcc-ga', 'hcc-ga', 'INPUT', NULL, 20502, 2),
+  ('F-hcc-cor', 'hcc-cor', 'INPUT', NULL, 20503, 2),
+  ('F-hcc-new', 'hcc-new', 'INPUT', NULL, 20504, 2),
+  ('F-hcc-alt', 'hcc-alt', 'INPUT', NULL, 20505, 2),
+  ('F-headcount-cost-centers-total', 'headcount-cost-centers-total', 'AGG', 'SUM(hcc-sm, hcc-rd, hcc-ga, hcc-cor, hcc-new, hcc-alt)', 20599, 0)
+WHERE NOT EXISTS (SELECT 1 FROM AI_FDE.SDP_CRWD.FORMULA_DEF WHERE account_code = 'headcount-cost-centers-total');
+

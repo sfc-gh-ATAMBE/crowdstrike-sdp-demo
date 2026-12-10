@@ -159,7 +159,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const planningModules = MODULES.filter(m => !m.section || m.section === "planning");
   const reportModules = MODULES.filter(m => m.section === "reports");
   const adminModules = MODULES.filter(m => m.section === "admin");
-  const csModules = MODULES.filter(m => m.section === "crowdstrike");
   const [sortedPlanning, reorderPlanning] = useSortedModules("planning", planningModules);
   const [sortedReports, reorderReports] = useSortedModules("reports", reportModules);
   const [sortedAdmin, reorderAdmin] = useSortedModules("admin", adminModules);
@@ -208,21 +207,6 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         {/* Module Navigation */}
         <nav style={{ flex: 1, padding: "8px 0", overflowY: "auto", minHeight: 0 }}>
-          <CollapsibleSection title="CrowdStrike Finance" defaultOpen={true} collapsed={sidebarCollapsed} lightMode={isLightSidebar}>
-            {csModules.map(mod => {
-              const isActive = pathname.startsWith(mod.slug);
-              return (
-                <Link key={mod.id} href={mod.slug} className={`nav-item${isActive ? " active" : ""}`}
-                  title={sidebarCollapsed ? mod.label : undefined}
-                  style={{ display: "flex", alignItems: "center", justifyContent: sidebarCollapsed ? "center" : "flex-start", gap: sidebarCollapsed ? 0 : 8, padding: sidebarCollapsed ? "10px 0" : "7px 16px 7px 35px", fontSize: 12, textDecoration: "none", margin: sidebarCollapsed ? "1px 4px" : "1px 6px", borderRadius: "var(--radius-sm)" }}>
-                  <ModuleIcon name={mod.icon} />
-                  {!sidebarCollapsed && <span style={{ flex: 1 }}>{mod.label}</span>}
-                  {!sidebarCollapsed && mod.aiAugmented && <span style={{ fontSize: 8, background: "rgba(41,181,232,0.15)", color: "#29B5E8", padding: "1px 5px", borderRadius: 6, fontWeight: 600 }}>AI</span>}
-                </Link>
-              );
-            })}
-          </CollapsibleSection>
-
           <CollapsibleSection title="Planning Modules" defaultOpen={true} collapsed={sidebarCollapsed} lightMode={isLightSidebar}>
             {sortedPlanning.map((mod, idx) => {
               const href = mod.slug === "/" ? "/" : mod.slug;

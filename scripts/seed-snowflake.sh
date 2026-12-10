@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 CONN="${1:-sfcogsops-snowhouse_aws_us_west_2}"
 SNOW="${SNOW:-snow}"
 export SF_SKIP_TOKEN_FILE_PERMISSIONS_VERIFICATION=true
-FILES=(00_core_ddl 01_calc_definition 02_calc_seed 10_dce_schema 20_fx_tables 22_security_tables 25_webhook_tables 26_notifications 27_workflow_v2 28_ai_audit 29_extensibility 30_integration 50_seed_data 12b_seed_module_formulas 03_semantic_view 70_crowdstrike)
+FILES=(00_core_ddl 01_calc_definition 02_calc_seed 10_dce_schema 20_fx_tables 22_security_tables 25_webhook_tables 26_notifications 27_workflow_v2 28_ai_audit 29_extensibility 30_integration 50_seed_data 12b_seed_module_formulas 03_semantic_view)
 mkdir -p /tmp/sdp-uhc-seed
 for f in "${FILES[@]}"; do
   [ -f "db/$f.sql" ] || { echo "skip $f (missing)"; continue; }

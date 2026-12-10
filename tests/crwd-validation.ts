@@ -1,31 +1,38 @@
-// Validates the active CrowdStrike config: validator + verification gates G1–G14,
-// and checks the finance model against its public anchors (FY2026 10-K, FY27 guidance).
+// Validates the active CrowdStrike config (validator + verification gates G1–G14) and the six
+// Phase 4C-2 module pages: copied from the golden _industry-template, registered in the planning
+// section, and consistent with the finance team's process notes (one-way calc, no CTA, FX toggle).
 // Usage: npx tsx tests/crwd-validation.ts
+import { readFileSync } from "fs";
 import { CONFIG } from "../src/lib/industry-config-data";
 import { validateIndustryConfig } from "../src/lib/industry-config";
 import { runAllGates } from "../src/lib/verification-gates";
-import { arrTotals, revenueByQuarter, threeStatement } from "../src/lib/crwd/model";
+import { MODULES } from "../src/lib/context";
 
 let failed = 0;
 const check = (name: string, ok: boolean, detail = "") => { console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? ` — ${detail}` : ""}`); if (!ok) failed++; };
-const sum = (a: number[]) => a.reduce((s, x) => s + x, 0);
 
 const v = validateIndustryConfig(CONFIG);
 check("IndustryConfig validator", v.errors.length === 0, v.errors.join("; "));
 const g = runAllGates(CONFIG) as unknown as { passed?: boolean; allPassed?: boolean };
 check("Verification gates G1–G14", Boolean(g.passed ?? g.allPassed));
-
-const t = arrTotals(), r = revenueByQuarter();
-check("FY26 ending ARR = $5.25B", Math.abs(t[3].ending - 5250) < 1, `${t[3].ending}M`);
-check("Q4 FY26 net new ARR = $330.7M", Math.abs(t[3].netNew - 330.7) < 0.5, `${t[3].netNew}M`);
-check("FY26 net new ARR ≈ $1.01B", Math.abs(sum(t.slice(0, 4).map(q => q.netNew)) - 1010) < 2, `${sum(t.slice(0, 4).map(q => q.netNew)).toFixed(0)}M`);
-check("FY26 revenue ≈ $4.81B", Math.abs(sum(r.slice(0, 4).map(q => q.total)) - 4810) < 15, `${sum(r.slice(0, 4).map(q => q.total)).toFixed(0)}M`);
-check("FY26 Falcon Flex ARR ≈ $1.69B", Math.abs(t[3].flexEnding - 1690) < 60, `${t[3].flexEnding}M`);
-check("FY27 ending ARR within guidance ($6.47–6.52B)", t[7].ending >= 6470 && t[7].ending <= 6520, `${t[7].ending}M`);
-const fy27 = sum(r.slice(4).map(q => q.total));
-check("FY27 revenue within guidance ($5.87–5.93B)", fy27 >= 5870 && fy27 <= 5930, `${fy27.toFixed(0)}M`);
-const ts = threeStatement();
-check("Interest-on-cash solver converges (< $1K)", ts.iterations.at(-1)!.delta < 0.001, `${ts.iterations.length} passes`);
 check("Config base revenue = $4.81B", CONFIG.financials.baseRevenue === 4_810_000_000);
+
+const DIRS = ["arr-planning", "adaptive-transition", "lrp-statements", "fx-rates", "versions-controls", "headcount-cost-centers"];
+const tplImports = readFileSync(`${process.env.HOME}/Downloads/SDP Configurator 5.0/app-template/src/app/_industry-template/page.tsx`, "utf8").split("\n").filter(l => l.startsWith("import")).join("\n");
+for (const d of DIRS) {
+  const s = readFileSync(`src/app/${d}/page.tsx`, "utf8");
+  const m = MODULES.find(x => x.id === d);
+  check(`${d}: registered in planning section (step 13+)`, !!m && m.section === "planning" && m.step >= 13);
+  check(`${d}: imports identical to template`, s.split("\n").filter(l => l.startsWith("import")).join("\n") === tplImports);
+  check(`${d}: 6 rows, 3 proposals, logEdit + drill-down wired`, (s.match(/aiRationale: "/g) || []).length === 6 && (s.match(/status: "pending"/g) || []).length === 3 && s.includes("logEdit({") && s.includes("onDrillDown={handleDrillDown}"));
+  check(`${d}: no unresolved tokens or stubs`, !/\{\{[A-Z0-9_]+\}\}|TODO|FIXME|placeholder|coming soon/i.test(s));
+}
+
+const page = (d: string) => readFileSync(`src/app/${d}/page.tsx`, "utf8");
+check("LRP: one-way chain, interest is an input", /9 levels/.test(page("lrp-statements")) && /Fivetran/.test(page("lrp-statements")) && !/solver|converge/i.test(page("lrp-statements")));
+check("FX: GBP +5% example ties (£100k × 1.25 → 1.3125 = +$6,250)", Math.round(100_000 * 1.25 * 1.05) === 131_250 && page("fx-rates").includes("$131,250"));
+check("FX: no CTA in the LRP; config enableCTA = false", /no CTA arises/.test(page("fx-rates")) && CONFIG.currencyConfig?.enableCTA === false);
+check("Controls: monthly lock around the 15th, SOX = Workday Financials", /around the 15th/.test(page("versions-controls")) && /Workday Financials only/.test(page("versions-controls")));
+check("Adaptive: input intersections, formulas stay on", /GL Account > Cost Center > Month/.test(page("adaptive-transition")) && /not turned off/.test(page("adaptive-transition")));
 
 process.exit(failed ? 1 : 0);

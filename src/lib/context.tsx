@@ -2,7 +2,7 @@
 import { createContext, useContext, useState, ReactNode } from "react";
 
 // FPA Module definitions (replaces SnowPlan phases)
-export type ModuleId = "snowcanvas" | "executive" | "revenue" | "cogs" | "opex" | "headcount" | "capex" | "targets" | "scenarios" | "input-impact" | "consolidation" | "pnl" | "financial-statements" | "workflow" | "analyst" | "cs-arr" | "cs-adaptive" | "cs-three-statement" | "cs-fx" | "cs-controls" | "cs-headcount" | "pnl-summary" | "revenue-analysis" | "gm-bridge" | "expense-report" | "headcount-report" | "kpi-scorecard" | "scenario-comparison" | "period-trend" | "top-n" | "forecast-bridge" | "admin-dimensions" | "admin-coa" | "admin-home" | "admin-calc" | "admin-simulator" | "admin-entity-security" | "admin-period-locks" | "admin-fx-rates" | "admin-integrations" | "admin-planning-calendar" | "admin-users" | "admin-module-builder" | "admin-plugins" | "admin-config-versions" | "admin-dimension-security" | "admin-chart-gallery" | "admin-formulas" | "admin-formula-editor";
+export type ModuleId = "snowcanvas" | "executive" | "revenue" | "cogs" | "opex" | "headcount" | "capex" | "targets" | "scenarios" | "input-impact" | "consolidation" | "pnl" | "financial-statements" | "workflow" | "analyst" | "arr-planning" | "adaptive-transition" | "lrp-statements" | "fx-rates" | "versions-controls" | "headcount-cost-centers" | "pnl-summary" | "revenue-analysis" | "gm-bridge" | "expense-report" | "headcount-report" | "kpi-scorecard" | "scenario-comparison" | "period-trend" | "top-n" | "forecast-bridge" | "admin-dimensions" | "admin-coa" | "admin-home" | "admin-calc" | "admin-simulator" | "admin-entity-security" | "admin-period-locks" | "admin-fx-rates" | "admin-integrations" | "admin-planning-calendar" | "admin-users" | "admin-module-builder" | "admin-plugins" | "admin-config-versions" | "admin-dimension-security" | "admin-chart-gallery" | "admin-formulas" | "admin-formula-editor";
 
 export interface FpaModule {
   id: ModuleId;
@@ -11,32 +11,32 @@ export interface FpaModule {
   icon: string;
   step: number;
   aiAugmented: boolean;
-  section?: "crowdstrike" | "planning" | "reports" | "admin";
+  section?: "planning" | "reports" | "admin";
 }
 
 export const MODULES: FpaModule[] = [
-  { id: "cs-arr", label: "ARR & Subscription Revenue", slug: "/cs/arr", icon: "trending-up", step: 1, aiAugmented: true, section: "crowdstrike" },
-  { id: "cs-adaptive", label: "Adaptive Migration & Load", slug: "/cs/adaptive", icon: "plug", step: 2, aiAugmented: true, section: "crowdstrike" },
-  { id: "cs-three-statement", label: "Three-Statement & Cash", slug: "/cs/three-statement", icon: "file-text", step: 3, aiAugmented: false, section: "crowdstrike" },
-  { id: "cs-fx", label: "FX Translation & CTA", slug: "/cs/fx", icon: "dollar-sign", step: 4, aiAugmented: false, section: "crowdstrike" },
-  { id: "cs-controls", label: "Versions, Locks & SOX", slug: "/cs/controls", icon: "lock", step: 5, aiAugmented: true, section: "crowdstrike" },
-  { id: "cs-headcount", label: "Headcount & Cost Centers", slug: "/cs/headcount", icon: "users", step: 6, aiAugmented: true, section: "crowdstrike" },
   { id: "executive", label: "Executive Dashboard", slug: "/", icon: "gauge", step: 1, aiAugmented: true, section: "planning" },
   { id: "targets", label: "Top-Down Targets", slug: "/targets", icon: "target", step: 2, aiAugmented: true, section: "planning" },
-  { id: "revenue", label: "Revenue Planning (ARR-based)", slug: "/revenue", icon: "trending-up", step: 3, aiAugmented: true, section: "planning" },
+  { id: "revenue", label: "Revenue Planning", slug: "/revenue", icon: "trending-up", step: 3, aiAugmented: true, section: "planning" },
   { id: "opex", label: "OpEx Planning", slug: "/opex", icon: "bar-chart-3", step: 4, aiAugmented: true, section: "planning" },
   { id: "cogs", label: "COGS & Margin", slug: "/cogs", icon: "layers", step: 5, aiAugmented: false, section: "planning" },
   { id: "headcount", label: "Headcount & Comp", slug: "/headcount", icon: "users", step: 6, aiAugmented: true, section: "planning" },
   { id: "capex", label: "CapEx & Depreciation", slug: "/capex", icon: "building", step: 7, aiAugmented: false, section: "planning" },
+  { id: "arr-planning", label: "ARR & Subscription Revenue", slug: "/arr-planning", icon: "trending-up", step: 13, aiAugmented: true, section: "planning" },
+  { id: "adaptive-transition", label: "Adaptive Transition & Loads", slug: "/adaptive-transition", icon: "plug", step: 14, aiAugmented: true, section: "planning" },
+  { id: "lrp-statements", label: "LRP Statements & FCF", slug: "/lrp-statements", icon: "file-text", step: 15, aiAugmented: true, section: "planning" },
+  { id: "fx-rates", label: "FX Rates & Currency Toggle", slug: "/fx-rates", icon: "globe", step: 16, aiAugmented: true, section: "planning" },
+  { id: "versions-controls", label: "Versions, Locks & Controls", slug: "/versions-controls", icon: "lock", step: 17, aiAugmented: true, section: "planning" },
+  { id: "headcount-cost-centers", label: "Headcount & Cost Centers", slug: "/headcount-cost-centers", icon: "users", step: 18, aiAugmented: true, section: "planning" },
   { id: "consolidation", label: "Group Consolidation", slug: "/consolidation", icon: "layers", step: 11, aiAugmented: false, section: "planning" },
   { id: "financial-statements", label: "Financial Statements", slug: "/financial-statements", icon: "file-text", step: 8, aiAugmented: false, section: "planning" },
-  { id: "scenarios", label: "ARR & Margin Scenarios", slug: "/scenarios", icon: "git-branch", step: 9, aiAugmented: true, section: "planning" },
-  { id: "input-impact", label: "Unit Cost Impact Analyser", slug: "/input-impact", icon: "activity", step: 10, aiAugmented: true, section: "planning" },
+  { id: "scenarios", label: "Consumer & Macro Scenarios", slug: "/scenarios", icon: "git-branch", step: 9, aiAugmented: true, section: "planning" },
+  { id: "input-impact", label: "Impact Analyser", slug: "/input-impact", icon: "activity", step: 10, aiAugmented: true, section: "planning" },
   { id: "workflow", label: "Workflow & Approvals", slug: "/workflow", icon: "check-square", step: 12, aiAugmented: true, section: "planning" },
   { id: "analyst", label: "Ask Cortex Analyst", slug: "/analyst", icon: "brain", step: 11, aiAugmented: true, section: "planning" },
   { id: "snowcanvas", label: "SnowCanvas Decks", slug: "/reports/snowcanvas", icon: "presentation", step: 11, aiAugmented: true, section: "reports" },
   { id: "pnl-summary", label: "P&L Summary", slug: "/reports/pnl-summary", icon: "table", step: 12, aiAugmented: true, section: "reports" },
-  { id: "revenue-analysis", label: "Revenue Analysis", slug: "/reports/revenue-analysis", icon: "pie-chart", step: 13, aiAugmented: true, section: "reports" },
+  { id: "revenue-analysis", label: "Sales Analysis", slug: "/reports/revenue-analysis", icon: "pie-chart", step: 13, aiAugmented: true, section: "reports" },
   { id: "gm-bridge", label: "Gross Margin Bridge", slug: "/reports/gm-bridge", icon: "bar-chart", step: 14, aiAugmented: true, section: "reports" },
   { id: "expense-report", label: "Expense Report", slug: "/reports/expense-report", icon: "receipt", step: 15, aiAugmented: true, section: "reports" },
   { id: "headcount-report", label: "Headcount Summary", slug: "/reports/headcount", icon: "users", step: 16, aiAugmented: true, section: "reports" },
@@ -75,11 +75,11 @@ export interface Role {
 }
 
 export const ROLES: Role[] = [
-  { id: "cfo", label: "Finance Leadership", department: "Office of the CFO" },
-  { id: "fpa_director", label: "Corporate FP&A", department: "FP&A" },
-  { id: "revenue_lead", label: "Revenue & ARR Planning", department: "FP&A" },
-  { id: "cost_lead", label: "Opex & Cost Center Planning", department: "FP&A" },
-  { id: "hr_director", label: "Workforce Planning", department: "People" },
+  { id: "cfo", label: "Finance Leadership, Office of the CFO", department: "Finance" },
+  { id: "fpa_director", label: "FP&A Director", department: "FP&A" },
+  { id: "revenue_lead", label: "Revenue Lead", department: "Commercial" },
+  { id: "cost_lead", label: "Cost & Ops Lead", department: "Operations" },
+  { id: "hr_director", label: "HR Director", department: "People" },
   { id: "admin", label: "Admin (Demo)", department: "IT" },
 ];
 
@@ -98,13 +98,13 @@ export const PHASE_WRITE_ROLE: Record<ModuleId, RoleId> = {
   pnl: "cfo",
   "financial-statements": "cfo",
   workflow: "fpa_director",
+  "arr-planning": "revenue_lead",
+  "adaptive-transition": "fpa_director",
+  "lrp-statements": "cfo",
+  "fx-rates": "fpa_director",
+  "versions-controls": "fpa_director",
+  "headcount-cost-centers": "hr_director",
   analyst: "admin",
-  "cs-arr": "revenue_lead",
-  "cs-adaptive": "fpa_director",
-  "cs-three-statement": "fpa_director",
-  "cs-fx": "fpa_director",
-  "cs-controls": "cfo",
-  "cs-headcount": "hr_director",
   "snowcanvas": "cfo",
   "pnl-summary": "cfo",
   "revenue-analysis": "revenue_lead",

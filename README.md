@@ -17,16 +17,16 @@ In the demo, FY27 Q3 is closed (Oct 31, 2026) and Q4 is the forecast. The FY27 f
 
 ## What's in the demo
 
-The **CrowdStrike Finance** modules lead the navigation:
+The six **CrowdStrike** modules sit in the planning section, after Workflow & Approvals. Each is the Configurator's standard industry page (copied from `_industry-template` by `scripts/deploy-crowdstrike-modules.py`): KPIs, AI insight, chart, planning grid with drill-down and edit log, and agent proposals. The process facts come from the Snowflake finance team's answers on how SnowPlan, Snowcast and Adaptive work.
 
 | Module | Route | What it shows |
 |---|---|---|
-| ARR & Subscription Revenue | `/cs/arr` | ARR waterfall by category (new logo, expansion, contraction, churn), Falcon Flex ARR, retention, subscription revenue recognised ratably from ARR, ARR agent |
-| Adaptive Migration & Load | `/cs/adaptive` | Snowflake vs Adaptive reconciliation by entity and account, load log (import type, replace vs append, confirmation check), migration phases |
-| Three-Statement & Cash | `/cs/three-statement` | Entity P&L → cash flow → cash, with interest on cash solved iteratively (each pass shown) |
-| FX Translation & CTA | `/cs/fx` | Plan rates by version, average / closing / historical rates, translation at budget vs Q3 plan rates, CTA by entity |
-| Versions, Locks & SOX | `/cs/controls` | Version registry with a lock test (Planner is denied, Corporate FP&A succeeds), edit audit trail, SOX control matrix and evidence |
-| Headcount & Cost Centers | `/cs/headcount` | Hiring plan by shared cost center and entity, local-currency cost at plan rates, sync status of the shared dimension in Adaptive |
+| ARR & Subscription Revenue | `/arr-planning` | Ending ARR by category; revenue and bookings arrive in USD from the Data Science forecasts and are mapped to entities by billing entity |
+| Adaptive Transition & Loads | `/adaptive-transition` | Loads into bottom-level input intersections (GL Account > Cost Center > Month) with formulas left on; modeled vs standard sheets; USD since 2023 except S&W; Workday vs Adaptive comparison report; refresh timing (Workday → Adaptive 5 min manual / every 2 h, Adaptive → Snowhouse 45–60 min, Workday → Snowhouse 1–2 h daily) |
+| LRP Statements & FCF | `/lrp-statements` | One-way 9-level chain (headcount → cost per head and expense → allocations → P&L by entity), then a consolidated annual balance sheet and FCF in one pass; interest is an input from Google Sheets via Fivetran, so there is no circularity; re-run in under 5 minutes |
+| FX Rates & Currency Toggle | `/fx-rates` | Entity-to-local-currency mapping, Bloomberg forward curves versioned per forecast, %-toggle per currency (GBP +5%: £100k at 1.25 → $131,250, +$6,250); no CTA in the LRP; Adaptive rates updated monthly from the OANDA report |
+| Versions, Locks & Controls | `/versions-controls` | Monthly lock around the 15th (Corporate Systems + Corporate Finance); only Workday Financials in SOX scope; metadata changes via SOX-reviewed ServiceNow tickets; SnowPlan methodology documented, access reviews by DAA |
+| Headcount & Cost Centers | `/headcount-cost-centers` | S&W by function; entity and cost center from Workday Financials daily; alternate rollups; SnowPlan flags new cost centers for mapping; Excel template upload for Snowcast/BvA rollups; headcount studio shareable by end of December |
 
 The standard SDP planning modules follow, calibrated to the same top line:
 
@@ -61,36 +61,38 @@ Structure:
   - Exposure Management & IT
   - Professional Services
 
-> **Calendar note:** The six CrowdStrike modules use CrowdStrike's fiscal quarters (Feb–Jan). The standard SDP modules inherit the template's calendar-month engine. FY27 maps to calendar 2026, with the Q3 forecast switching over in November 2026.
+> **Calendar note:** All modules use the template's calendar-month engine (19-month rolling window). FY27 maps to calendar 2026.
 
 ## Run it locally (no Snowflake needed)
 
-Every page works offline from a deterministic model (`src/lib/crwd/model.ts`). The source chip in each page header shows **Demo model**.
+Every page works offline; module pages render from their row definitions. The planning grid writes edits through `logEdit` when Snowflake is reachable.
 
 ```bash
 git clone https://github.com/sfc-gh-ATAMBE/crowdstrike-sdp-demo.git
 cd crowdstrike-sdp-demo
 npm install
-npm run dev          # http://localhost:8000  → open /cs/arr
+npm run dev          # http://localhost:8000  → open /arr-planning
 ```
 
 With **CoCo Desktop**, give CoCo the repo URL and ask it to "clone this and run it locally".
 
 ## Run it against Snowflake (live data)
 
-The data is seeded in `AI_FDE.SDP_CRWD` on Snowhouse. When the app can reach Snowflake, the chip changes to the live table name, for example `AI_FDE.SDP_CRWD.CS_ARR_WATERFALL`.
+The data is seeded in `AI_FDE.SDP_CRWD` on Snowhouse.
 
 ```bash
 cp .env.example .env.local     # set SNOWFLAKE_USER; uses browser SSO
 npm run dev
 ```
 
-To seed a different schema, change `AI_FDE.SDP_CRWD` in `scripts/crwd-tokens.py`, `src/app/api/crwd/route.ts` and `db/crwd-seed.ts`, then run:
+To seed a different schema, change `AI_FDE.SDP_CRWD` in `scripts/crwd-tokens.py`, then run:
 
 ```bash
-npx tsx db/crwd-seed.ts > db/70_crowdstrike.sql
 npx tsx db/export-seed-config.ts > db/seed-config.json && node db/seed-generator.js > db/50_seed_data.sql
-node db/12b-generator.js > db/12b_seed_module_formulas.sql
+python3 scripts/deploy-crowdstrike-modules.py           # Phase 4C-2 module pages
+node db/12b-generator.js
+python3 "$HOME/Downloads/SDP Configurator 5.0/tools/append-module-formula-packs.py" scripts/deploy-crowdstrike-modules.py . AI_FDE
+sed -i '' 's/AI_FDE\.PUBLIC\./AI_FDE.SDP_CRWD./g' db/12b_seed_module_formulas.sql
 scripts/seed-snowflake.sh <connection>
 snow sql -c <connection> -f db/99_verify.sql            # all checks must PASS
 ```
@@ -98,7 +100,7 @@ snow sql -c <connection> -f db/99_verify.sql            # all checks must PASS
 **Seeded tables:**
 
 - Core plan: `FACT_PLAN_ENTRY` (278K rows), `FACT_GL_ACTUALS`, `DIM_*`, `V_PLAN_COMPOSED`, `V_CALCULATED_STATEMENT`
-- CrowdStrike modules: `CS_ARR_WATERFALL`, `CS_ADAPTIVE_RECON`, `CS_ADAPTIVE_LOAD_LOG`, `CS_FX_RATE`, `CS_VERSION_REGISTRY`, `CS_PLAN_AUDIT`, `CS_SOX_CONTROL`, `DIM_SHARED_COST_CENTER`, `V_CS_ARR_QUARTER`
+- Module formula packs: 42 `FORMULA_DEF` rows (6 inputs + 1 total per module, sort priority 20000+)
 
 ## Deployed copy (Snowflake App Runtime)
 
@@ -107,7 +109,7 @@ Snowflake App Runtime service `AI_FDE.SDP_CRWD_APP.CROWDSTRIKE_FINANCE_PLANNING`
 ## Checks
 
 ```bash
-npx tsx tests/crwd-validation.ts   # config validator, gates G1–G14, public-anchor reconciliation, solver convergence
+npx tsx tests/crwd-validation.ts   # config validator, gates G1–G14, module pages vs template, process facts
 npx tsc --noEmit && npm run build
 ```
 
@@ -115,9 +117,8 @@ npx tsc --noEmit && npm run build
 
 | Path | Purpose |
 |---|---|
-| `src/lib/industry-config-crowdstrike.ts` | SaaS IndustryConfig: COA (deferred revenue, deferred contract costs, CTA), entities and currencies, KPIs, scenarios, narrative |
-| `src/lib/crwd/model.ts` | Deterministic finance model. Single source for the UI fallback and the seed |
-| `src/app/cs/*` | The six CrowdStrike pages |
-| `src/app/api/crwd/route.ts` | Reads `AI_FDE.SDP_CRWD.CS_*`, falls back to the model |
+| `src/lib/industry-config-crowdstrike.ts` | SaaS IndustryConfig: COA (deferred revenue, deferred contract costs), entities and currencies, KPIs, scenarios, narrative |
+| `scripts/deploy-crowdstrike-modules.py` | Phase 4C-2: the six module pages (rows, proposals, KPIs, insight) and sidebar registration; also read by the formula-pack tool |
+| `src/app/{arr-planning,adaptive-transition,lrp-statements,fx-rates,versions-controls,headcount-cost-centers}` | Generated module pages |
 | `src/app/scenarios/page.tsx` | ARR-driven what-if (net new ARR, retention, Flex mix, S&M) calibrated to FY27 guidance |
 | `scripts/crwd-tokens.py` | Configurator Phase 4B token substitution and schema repoint |
